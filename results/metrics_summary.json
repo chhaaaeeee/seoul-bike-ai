@@ -1,0 +1,124 @@
+{
+  "trained_at": "2026-12-02 04:33:33",
+  "split_info": {
+    "method": "chronological_80_20",
+    "train_total_rows": 7008,
+    "train_operating_rows": 6936,
+    "train_non_operating_rows": 72,
+    "train_period": "2017-12-01 ~ 2018-09-18",
+    "test_total_rows": 1752,
+    "test_operating_rows": 1529,
+    "test_non_operating_rows": 223,
+    "test_period": "2018-09-19 ~ 2018-11-30"
+  },
+  "best_model_key": "random_forest",
+  "best_model_label_ko": "랜덤 포레스트 회귀",
+  "metrics_full_test": {
+    "linear_regression": {
+      "mae": 272.77,
+      "rmse": 390.62,
+      "r2": 0.5944
+    },
+    "random_forest": {
+      "mae": 238.9,
+      "rmse": 348.07,
+      "r2": 0.6779
+    }
+  },
+  "metrics_operating_only_test": {
+    "linear_regression": {
+      "mae": 312.56,
+      "rmse": 418.14,
+      "r2": 0.4785
+    },
+    "random_forest": {
+      "mae": 273.74,
+      "rmse": 372.59,
+      "r2": 0.5859
+    }
+  },
+  "negative_clipping_info": {
+    "method": "예측값이 0 미만인 경우 대여량은 음수가 될 수 없으므로 np.clip(y_pred, 0, None)으로 0대 처리",
+    "linear_regression_clipped_count": 1,
+    "random_forest_clipped_count": 0,
+    "linear_regression_raw_operating_metrics": {
+      "mae": 312.57,
+      "rmse": 418.14,
+      "r2": 0.4785
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "temperature",
+      "label_ko": "기온 (°C)",
+      "importance": 0.4018,
+      "importance_pct": 40.18
+    },
+    {
+      "feature": "hour",
+      "label_ko": "시간대 (시)",
+      "importance": 0.2907,
+      "importance_pct": 29.07
+    },
+    {
+      "feature": "solar_radiation",
+      "label_ko": "일사량 (MJ/m²)",
+      "importance": 0.0916,
+      "importance_pct": 9.16
+    },
+    {
+      "feature": "humidity",
+      "label_ko": "습도 (%)",
+      "importance": 0.0678,
+      "importance_pct": 6.78
+    },
+    {
+      "feature": "rainfall",
+      "label_ko": "강수량 (mm)",
+      "importance": 0.0496,
+      "importance_pct": 4.96
+    },
+    {
+      "feature": "day_of_week",
+      "label_ko": "요일",
+      "importance": 0.0367,
+      "importance_pct": 3.67
+    },
+    {
+      "feature": "dew_point_temperature",
+      "label_ko": "이슬점 온도 (°C)",
+      "importance": 0.0291,
+      "importance_pct": 2.91
+    },
+    {
+      "feature": "visibility",
+      "label_ko": "가시거리 (10m)",
+      "importance": 0.0114,
+      "importance_pct": 1.14
+    },
+    {
+      "feature": "seasons",
+      "label_ko": "계절",
+      "importance": 0.0092,
+      "importance_pct": 0.92
+    },
+    {
+      "feature": "wind_speed",
+      "label_ko": "풍속 (m/s)",
+      "importance": 0.0084,
+      "importance_pct": 0.84
+    },
+    {
+      "feature": "holiday",
+      "label_ko": "공휴일 여부",
+      "importance": 0.0031,
+      "importance_pct": 0.31
+    },
+    {
+      "feature": "snowfall",
+      "label_ko": "적설량 (cm)",
+      "importance": 0.0006,
+      "importance_pct": 0.06
+    }
+  ]
+}

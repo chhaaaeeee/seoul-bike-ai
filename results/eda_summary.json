@@ -1,0 +1,70 @@
+{
+  "overall_mean_rentals": 704.6,
+  "overall_median_rentals": 504.5,
+  "overall_max_rentals": 3556,
+  "overall_min_rentals": 0,
+  "operating_mean_rentals": 729.16,
+  "peak_hour": 18,
+  "peak_hour_avg": 1502.93,
+  "low_hour": 4,
+  "low_hour_avg": 132.59,
+  "hourly_avg": {
+    "0": 541.46,
+    "1": 426.18,
+    "2": 301.63,
+    "3": 203.33,
+    "4": 132.59,
+    "5": 139.08,
+    "6": 287.56,
+    "7": 606.01,
+    "8": 1015.7,
+    "9": 645.98,
+    "10": 527.82,
+    "11": 600.85,
+    "12": 699.44,
+    "13": 733.25,
+    "14": 758.82,
+    "15": 829.19,
+    "16": 930.62,
+    "17": 1138.51,
+    "18": 1502.93,
+    "19": 1195.15,
+    "20": 1068.96,
+    "21": 1031.45,
+    "22": 922.8,
+    "23": 671.13
+  },
+  "seasonal_avg": {
+    "Spring": 730.03,
+    "Summer": 1034.07,
+    "Autumn": 819.6,
+    "Winter": 225.54
+  },
+  "holiday_avg": {
+    "No Holiday": 715.23,
+    "Holiday": 499.76
+  },
+  "day_of_week_avg": {
+    "Monday": 730.56,
+    "Tuesday": 687.98,
+    "Wednesday": 740.35,
+    "Thursday": 690.7,
+    "Friday": 747.12,
+    "Saturday": 709.53,
+    "Sunday": 625.16
+  },
+  "rain_no_avg": 765.63,
+  "rain_yes_avg": 167.26,
+  "target_correlations": {
+    "hour": 0.4103,
+    "temperature": 0.5386,
+    "humidity": -0.1998,
+    "wind_speed": 0.1211,
+    "visibility": 0.1993,
+    "dew_point_temperature": 0.3798,
+    "solar_radiation": 0.2618,
+    "rainfall": -0.1231,
+    "snowfall": -0.1418
+  },
+  "temp_dewpoint_correlation": 0.9128
+}

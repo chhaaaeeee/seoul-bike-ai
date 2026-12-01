@@ -1,0 +1,115 @@
+{
+  "project_name": "SEOUL BIKE AI",
+  "dataset_source_url": "https://archive.ics.uci.edu/dataset/560/seoul+bike+sharing+demand",
+  "audit_info": {
+    "total_rows": 8760,
+    "total_columns_raw": 14,
+    "missing_values_total": 0,
+    "missing_values_by_column": {
+      "Date": 0,
+      "Rented Bike Count": 0,
+      "Hour": 0,
+      "Temperature(°C)": 0,
+      "Humidity(%)": 0,
+      "Wind speed (m/s)": 0,
+      "Visibility (10m)": 0,
+      "Dew point temperature(°C)": 0,
+      "Solar Radiation (MJ/m2)": 0,
+      "Rainfall(mm)": 0,
+      "Snowfall (cm)": 0,
+      "Seasons": 0,
+      "Holiday": 0,
+      "Functioning Day": 0
+    },
+    "duplicate_rows": 0,
+    "date_min": "2017-12-01",
+    "date_max": "2018-11-30",
+    "functioning_yes_count": 8465,
+    "functioning_no_count": 295,
+    "non_functioning_nonzero_rentals": 0
+  },
+  "best_model_key": "random_forest",
+  "best_model_label_ko": "랜덤 포레스트 회귀",
+  "demand_thresholds": {
+    "basis": "학습 데이터(서비스 운영 시간) 시간당 대여량 분포의 삼분위수(33.3%, 66.7%)",
+    "low_max": 261.0,
+    "high_min": 818.6,
+    "train_operating_mean": 698.7,
+    "train_operating_median": 460.0
+  },
+  "feature_stats": {
+    "hour": {
+      "min": 0.0,
+      "max": 23.0,
+      "mean": 11.5,
+      "median": 11.5
+    },
+    "temperature": {
+      "min": -17.8,
+      "max": 39.4,
+      "mean": 12.88,
+      "median": 13.7
+    },
+    "humidity": {
+      "min": 0.0,
+      "max": 98.0,
+      "mean": 58.23,
+      "median": 57.0
+    },
+    "wind_speed": {
+      "min": 0.0,
+      "max": 7.4,
+      "mean": 1.72,
+      "median": 1.5
+    },
+    "visibility": {
+      "min": 27.0,
+      "max": 2000.0,
+      "mean": 1436.83,
+      "median": 1698.0
+    },
+    "dew_point_temperature": {
+      "min": -30.6,
+      "max": 27.2,
+      "mean": 4.07,
+      "median": 5.1
+    },
+    "solar_radiation": {
+      "min": 0.0,
+      "max": 3.52,
+      "mean": 0.57,
+      "median": 0.01
+    },
+    "rainfall": {
+      "min": 0.0,
+      "max": 35.0,
+      "mean": 0.15,
+      "median": 0.0
+    },
+    "snowfall": {
+      "min": 0.0,
+      "max": 8.8,
+      "mean": 0.08,
+      "median": 0.0
+    }
+  },
+  "day_of_week_ko": {
+    "Monday": "월요일",
+    "Tuesday": "화요일",
+    "Wednesday": "수요일",
+    "Thursday": "목요일",
+    "Friday": "금요일",
+    "Saturday": "토요일",
+    "Sunday": "일요일"
+  },
+  "season_ko": {
+    "Spring": "봄",
+    "Summer": "여름",
+    "Autumn": "가을",
+    "Winter": "겨울"
+  },
+  "holiday_ko": {
+    "No Holiday": "평일/일반일 (비공휴일)",
+    "Holiday": "공휴일"
+  }
+}

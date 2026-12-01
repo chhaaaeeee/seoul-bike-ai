@@ -1,0 +1,6 @@
+# 로컬 개발, Jupyter Notebook 실행 및 자동화 테스트용 선택 패키지
+-r requirements.txt
+nbformat==5.11.1
+nbclient==0.11.0
+ipykernel==7.3.0
+pytest==9.2.0
