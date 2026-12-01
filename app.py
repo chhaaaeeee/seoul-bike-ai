@@ -385,7 +385,7 @@ def plot_hourly_prediction_curve(
         color="#B45309",
     )
 
-    ax.set_title("동일 기상 조건에서의 시간대별 예상 자전거 대여량 (0시 ~ 23시)", fontsize=12.5, fontweight="bold", pad=12)
+    ax.set_title("동일 기상 조건에서의 시간대별 예상 대여량 비교 (0시 ~ 23시 · 가상 조건)", fontsize=12, fontweight="bold", pad=12)
     ax.set_xlabel("시간대 (시)", fontsize=10.5)
     ax.set_ylabel("예상 대여량 (대/시간)", fontsize=10.5)
     ax.set_xticks(hours)
@@ -457,7 +457,7 @@ def render_dashboard(metadata: dict[str, Any], eda: dict[str, Any], metrics: dic
             <div class="kpi-card">
                 <div class="kpi-label">최고 수요 시간대</div>
                 <div class="kpi-value">{eda['peak_hour']}시</div>
-                <div class="kpi-sub">평균 {eda['peak_hour_avg']:,.1f}대/시간 (퇴근 피크)</div>
+                <div class="kpi-sub">평균 {eda['peak_hour_avg']:,.1f}대/시간 (오후 최고 피크)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -482,7 +482,7 @@ def render_dashboard(metadata: dict[str, Any], eda: dict[str, Any], metrics: dic
     with col_left:
         st.image(
             str(CHARTS_DIR / "01_hourly_avg_rentals.png"),
-            caption="시간대별 평균 자전거 대여량 — 오전 8시(출근)와 오후 18시(퇴근)에 뚜렷한 쌍봉 패턴이 나타납니다.",
+            caption="시간대별 평균 자전거 대여량 — 오전 8시와 오후 18시 무렵에 뚜렷한 쌍봉 패턴이 관찰됩니다.",
             width="stretch",
         )
     with col_right:
@@ -869,14 +869,24 @@ def render_prediction(
     st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
     # 동일 기상 조건에서 시간대별 예상 대여량 그래프
-    st.markdown("#### ⏰ 동일 기상 조건에서의 시간대별 예상 대여량 변화")
+    st.markdown("#### ⏰ 동일 기상 조건에서의 시간대별 예상 대여량 비교 (가상 조건)")
+    st.markdown(
+        """
+        <div class="notice-box">
+            <strong>해석 시 유의사항 (가상 조건 비교 안내):</strong>
+            아래 그래프는 현재 입력하신 기온·습도·일사량·강수량 등의 <strong>기상 조건을 동일하게 고정한 채 시간대(0~23시)만 변경</strong>하여
+            모델의 예측값을 비교한 가상 시뮬레이션입니다. 실제 하루 동안 시시각각 변하는 기상 흐름을 반영한
+            <strong>일일 기상 예보가 아니므로</strong> 시간대별 경향을 비교하는 참고 자료로 활용해 주세요.
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     fig_24h = plot_hourly_prediction_curve(cleaned_input, lr_model, rf_model, best_key)
     st.pyplot(fig_24h, width="stretch")
     plt.close(fig_24h)
     st.caption(
-        "※ 위 그래프는 기온·습도·강수량 등 기상 조건을 현재 입력값으로 고정한 채 시간대(0~23시)만 변화시켜 "
-        "실제 모델로 계산한 결과입니다. 다중 선형회귀는 시간대에 따라 직선적으로 변하는 반면, "
-        "랜덤 포레스트는 출퇴근 피크(8시·18시) 등 비선형 패턴을 반영합니다."
+        "※ 다중 선형회귀는 시간대 값에 따라 직선적으로 변하는 반면, 랜덤 포레스트는 과거 데이터에서 학습한 "
+        "오전 8시·오후 18시 무렵의 피크 등 비선형 패턴을 반영합니다."
     )
 
 
@@ -907,10 +917,11 @@ def render_eda(eda: dict[str, Any]) -> None:
             <div class="info-card">
                 <h4>그래프 해석</h4>
                 <p>
-                    새벽 {eda['low_hour']}시에 평균 <strong>{eda['low_hour_avg']:,.1f}대</strong>로 가장 적은 반면,
-                    출근 시간대(오전 8시)에 1차 피크가 형성되고 퇴근 시간대인 <strong>{eda['peak_hour']}시</strong>에
+                    새벽 {eda['low_hour']}시에 평균 <strong>{eda['low_hour_avg']:,.1f}대</strong>로 가장 낮은 수준을 보이는 반면,
+                    오전 8시 무렵에 1차 피크가 나타나고 오후 <strong>{eda['peak_hour']}시</strong>에
                     평균 <strong>{eda['peak_hour_avg']:,.1f}대</strong>로 하루 중 최대치를 기록합니다.
-                    이는 서울 공공자전거가 단순 여가뿐 아니라 통근·통학 수단으로 활발히 활용됨을 보여줍니다.
+                    이러한 시간대 분포는 서울 공공자전거가 여가 목적뿐만 아니라 출퇴근·통학 등 일상적인 이동 수단으로
+                    활용되었을 가능성을 시사합니다.
                 </p>
             </div>
             """,
@@ -927,8 +938,9 @@ def render_eda(eda: dict[str, Any]) -> None:
                 <p>
                     계절별 시간당 평균 대여량은 <strong>여름({s['Summer']:,.1f}대)</strong> &gt;
                     <strong>가을({s['Autumn']:,.1f}대)</strong> &gt; <strong>봄({s['Spring']:,.1f}대)</strong> &gt;
-                    <strong>겨울({s['Winter']:,.1f}대)</strong> 순으로 나타납니다.
-                    특히 겨울철은 여름철 대비 대여량이 약 5분의 1 수준으로 급격히 감소하여 계절·기온의 영향이 매우 큽니다.
+                    <strong>겨울({s['Winter']:,.1f}대)</strong> 순으로 관찰됩니다.
+                    특히 겨울철은 여름철 대비 대여량이 약 5분의 1 수준으로 크게 낮아,
+                    계절과 기온 조건이 자전거 대여량 변화와 밀접하게 연관되어 있을 가능성이 큽니다.
                 </p>
             </div>
             """,
@@ -945,8 +957,10 @@ def render_eda(eda: dict[str, Any]) -> None:
                 <p>
                     기온과 대여량의 피어슨 상관계수는 <strong>r = {eda['target_correlations']['temperature']:.2f}</strong>로
                     수치형 기상 변수 중 가장 뚜렷한 양의 상관관계를 보입니다.
-                    약 25~30°C 부근까지는 기온이 오를수록 대여량이 꾸준히 증가하지만,
-                    33°C를 넘는 폭염 구간에서는 오히려 이용량이 완만해지거나 감소하는 비선형 패턴도 관찰됩니다.
+                    약 25~30°C 부근까지는 기온이 높아질수록 평균 대여량도 함께 증가하는 경향을 보이지만,
+                    33°C를 넘는 폭염 구간에서는 증가세가 완만해지거나 낮아지는 비선형 패턴이 관찰됩니다.
+                    다만 상관관계만으로 기온을 대여량 변화의 단독 원인으로 단정할 수는 없으며,
+                    계절·일사량·시간대 등 여러 요인이 복합적으로 작용했을 가능성이 있습니다.
                 </p>
             </div>
             """,
@@ -960,9 +974,10 @@ def render_eda(eda: dict[str, Any]) -> None:
             <div class="info-card">
                 <h4>그래프 해석</h4>
                 <p>
-                    서비스 운영 시간 기준으로 비가 오지 않는 시간의 평균 대여량은 <strong>{eda['rain_no_avg']:,.1f}대</strong>인 반면,
-                    비가 조금이라도 내리는 시간의 평균 대여량은 <strong>{eda['rain_yes_avg']:,.1f}대</strong>로 급감합니다.
-                    특히 시간당 1mm를 초과하는 비가 내리면 자전거 이용 수요가 매우 빠르게 줄어듭니다.
+                    서비스 운영 시간 기준으로 강수가 없는 시간의 평균 대여량은 <strong>{eda['rain_no_avg']:,.1f}대</strong>인 반면,
+                    강수가 관측된 시간의 평균 대여량은 <strong>{eda['rain_yes_avg']:,.1f}대</strong>로 큰 폭으로 낮게 나타납니다.
+                    특히 시간당 1mm를 초과하는 강수 구간에서는 대여량이 더욱 낮아지는 경향이 관찰되어,
+                    강수 조건이 자전거 이용 감소와 강하게 연관되어 있을 가능성을 추론할 수 있습니다.
                 </p>
             </div>
             """,
@@ -979,9 +994,11 @@ def render_eda(eda: dict[str, Any]) -> None:
                 <h4>그래프 해석</h4>
                 <p>
                     일반적인 날(비공휴일)의 평균 대여량은 <strong>{h['No Holiday']:,.1f}대</strong>,
-                    공휴일의 평균 대여량은 <strong>{h['Holiday']:,.1f}대</strong>입니다.
-                    오른쪽 시간대별 곡선을 보면 일반일은 오전 8시·오후 18시 출퇴근 피크가 뚜렷한 반면,
-                    공휴일은 오전 출근 피크가 사라지고 오후 시간대(13~18시)에 완만하게 집중되는 차이를 보입니다.
+                    공휴일의 평균 대여량은 <strong>{h['Holiday']:,.1f}대</strong>로 집계됩니다.
+                    오른쪽 시간대별 곡선을 보면 일반일은 오전 8시와 오후 18시 무렵에 뚜렷한 피크가 나타나는 반면,
+                    공휴일은 오전 피크가 약해지고 오후 시간대(13~18시)에 완만하게 집중되는 차이를 보입니다.
+                    이러한 패턴 차이는 일반일에는 통근·통학 수요가, 공휴일에는 오후 시간대 여가·이동 수요가
+                    상대적으로 높은 비중을 차지했을 가능성을 시사합니다.
                 </p>
             </div>
             """,
@@ -1003,6 +1020,7 @@ def render_eda(eda: dict[str, Any]) -> None:
                     <strong>적설량(r={eda['target_correlations']['snowfall']:.2f})</strong>,
                     <strong>강수량(r={eda['target_correlations']['rainfall']:.2f})</strong>은 음(-)의 상관관계를 보입니다.
                     또한 기온과 이슬점 온도는 <strong>r={eda['temp_dewpoint_correlation']:.2f}</strong>로 매우 높은 다중공선성을 가집니다.
+                    상관계수는 두 변수가 함께 변하는 선형적 연관성을 나타낼 뿐 직접적인 인과관계를 증명하지 않으므로 해석에 유의해야 합니다.
                 </p>
             </div>
             """,
@@ -1132,13 +1150,16 @@ def render_model_comparison(metrics: dict[str, Any], metadata: dict[str, Any]) -
     st.markdown(
         """
         <div class="info-card">
-            <h4>핵심 분석 포인트</h4>
+            <h4>핵심 분석 포인트 및 개선 방향</h4>
             <ul>
-                <li><strong>비선형성 포착 차이:</strong> 시간대(0~23시)와 대여량의 관계는 직선이 아닌 출퇴근 쌍봉 곡선입니다.
-                    랜덤 포레스트는 이를 정확하게 분할하여 선형회귀 대비 오차(RMSE)를 크게 줄였습니다.</li>
+                <li><strong>비선형성 포착 차이:</strong> 시간대(0~23시)와 대여량의 관계는 직선이 아니라 오전 8시·오후 18시 무렵에
+                    두 개의 봉우리가 나타나는 쌍봉 곡선 형태입니다. 랜덤 포레스트는 이를 비선형적으로 분할하여 선형회귀 대비 오차(RMSE)를 크게 줄였습니다.</li>
                 <li><strong>시계열 분할에 따른 계절 분포 차이:</strong> 미래 정보 유출을 막기 위해 마지막 20% 구간
                     (2018년 9월 중순 ~ 11월 말, 가을)을 테스트 데이터로 분리했습니다.
                     학습 데이터에는 가을 데이터가 9월 초·중순(18일)만 포함되어 있어, 늦가을(11월) 예측 오차가 일부 발생할 수 있습니다.</li>
+                <li><strong>검증·최종 테스트 분리를 통한 평가 신뢰성 개선:</strong> 현재는 학습(80%)과 테스트(20%)의 2분할로 평가했습니다.
+                    향후에는 <strong>별도의 검증 데이터(Validation Set)와 최종 테스트 데이터(Test Set)</strong>를 구분하여(또는 시계열 교차검증을 적용하여)
+                    모델 선택 및 하이퍼파라미터 조정과 최종 성능 평가를 엄격히 분리함으로써 평가 신뢰성을 더욱 높일 수 있습니다.</li>
                 <li><strong>음수 예측값 보정:</strong> 다중 선형회귀는 추운 새벽이나 강수량이 많은 조건에서 음수를 예측하는
                     구조적 한계가 있어, <code>max(0, 예측값)</code> 후처리를 적용했습니다.</li>
                 <li><strong>운영일 규칙 적용의 투명성:</strong> 서비스 미운영일(223건)은 규칙으로 0대 처리되므로
@@ -1174,13 +1195,18 @@ def render_project_about(metadata: dict[str, Any]) -> None:
             <div class="info-card">
                 <h4>🎯 1. 프로젝트 제작 목적</h4>
                 <p>
-                    도시 교통의 친환경 이동 수단인 서울 공공자전거(따릉이)의 시간당 대여량이
-                    기온·강수량·습도 등 기상 요인과 시간대·요일·계절 등 환경 요인에 따라 어떻게 변하는지
-                    실제 공공 데이터로 분석하고, 머신러닝 회귀 모델로 수요를 예측하는 전 과정을 직접 구현·검증하는 데 목적이 있습니다.
+                    공주에서 대학 생활을 하며 공주시의 공공자전거 서비스인 <strong>‘백제씽씽’</strong>을 접한 것을 계기로,
+                    기온·강수량·습도 등 기상 요인과 시간대·요일·계절 등 환경 요인에 따라 공공자전거 대여량이 어떻게 달라지는지
+                    데이터와 머신러닝으로 분석·예측해 보고자 본 프로젝트를 기획했습니다.
+                </p>
+                <p>
+                    다만 학기말 프로젝트 기간 내에 공주시의 시간별 대여 기록을 충분히 확보하기 어려워,
+                    공개된 <strong>서울 공공자전거(따릉이) 대여량 데이터셋</strong>을 활용해 실제 데이터 전처리부터
+                    회귀 모델 학습·비교 및 웹 예측 서비스 구현까지의 전 과정을 검증하는 데 목적을 두었습니다.
                 </p>
             </div>
             <div class="info-card">
-                <h4>📂 2. 데이터셋 출처</h4>
+                <h4>📂 2. 데이터셋 출처 및 선정 배경</h4>
                 <ul>
                     <li><strong>데이터셋명:</strong> Seoul Bike Sharing Demand Dataset</li>
                     <li><strong>제공처:</strong> UCI Machine Learning Repository</li>
@@ -1190,6 +1216,8 @@ def render_project_about(metadata: dict[str, Any]) -> None:
                         </a>
                     </li>
                     <li><strong>규모:</strong> 2017-12-01 ~ 2018-11-30, 총 8,760시간, 14개 원본 변수</li>
+                    <li><strong>선정 이유:</strong> 프로젝트 기간 내 공주시 백제씽씽의 시간별 대여 데이터 확보가 어려워,
+                        기상·환경 변수가 체계적으로 정리된 서울 공공자전거 공개 데이터셋을 대안으로 활용했습니다.</li>
                 </ul>
             </div>
             <div class="info-card">
@@ -1209,7 +1237,7 @@ def render_project_about(metadata: dict[str, Any]) -> None:
             <div class="info-card">
                 <h4>🛠️ 4. 사용 언어 및 라이브러리</h4>
                 <ul>
-                    <li><strong>언어:</strong> Python 3.10</li>
+                    <li><strong>언어:</strong> Python 3.10+</li>
                     <li><strong>데이터 처리:</strong> pandas, NumPy</li>
                     <li><strong>머신러닝:</strong> scikit-learn, joblib</li>
                     <li><strong>데이터 시각화:</strong> Matplotlib, Seaborn</li>
@@ -1222,16 +1250,17 @@ def render_project_about(metadata: dict[str, Any]) -> None:
                     <li><strong>데이터 수집 및 전처리:</strong> CSV 로드 → 결측·중복 점검 → 날짜에서 요일 추출 → 시간순 80:20 분할</li>
                     <li><strong>누수 없는 파이프라인 학습:</strong> 학습 데이터(운영일)에서만 스케일러·원-핫 인코더·회귀 모델 학습</li>
                     <li><strong>성능 평가 및 모델 저장:</strong> MAE·RMSE·R² 비교 후 우수 모델을 <code>models/</code>에 직렬화 저장</li>
-                    <li><strong>실시간 웹 추론:</strong> 사용자 입력 검증 → 저장된 모델 추론 → 미운영(0)·음수(0) 보정 → 수요 수준 및 24시간 그래프 출력</li>
+                    <li><strong>실시간 웹 추론:</strong> 사용자 입력 검증 → 저장된 모델 추론 → 미운영(0)·음수(0) 보정 → 수요 수준 및 가상 24시간 비교 그래프 출력</li>
                 </ol>
             </div>
             <div class="info-card">
-                <h4>🌍 6. 실제 활용 가능성 & 프로젝트 한계점</h4>
+                <h4>🌍 6. 실제 활용 가능성, 한계점 및 개선 방향</h4>
                 <ul>
                     <li><strong>활용 가능성:</strong> 기상 예보와 결합한 대여소 자전거 사전 재배치, 피크 시간대 정비 일정 수립, 시민 이용량 안내</li>
-                    <li><strong>한계점 1 (과거 데이터):</strong> 2017~2018년 데이터 기반 학습용 시스템으로, 최근 따릉이 확대 및 이용 문화 변화가 반영되지 않았습니다.</li>
-                    <li><strong>한계점 2 (공간 정보 부재):</strong> 서울시 전체 합계 대여량만 예측하며, 개별 대여소·자치구별 수요 차이는 구분하지 못합니다.</li>
-                    <li><strong>한계점 3 (외부 변수):</strong> 미세먼지 농도, 대형 행사, 대중교통 파업 등의 외부 변수는 데이터셋에 포함되지 않았습니다.</li>
+                    <li><strong>한계점 1 (지역 및 과거 데이터):</strong> 2017~2018년 서울시 전체 합계 데이터로 학습한 시스템으로, 최근 이용 문화 변화 및 공주시와 같은 중소도시의 이용 환경 차이를 직접 반영하지 못합니다.</li>
+                    <li><strong>한계점 2 (공간·외부 변수 부재):</strong> 개별 대여소·자치구별 수요, 미세먼지 농도, 지역 축제·행사 등의 외부 변수는 데이터셋에 포함되지 않았습니다.</li>
+                    <li><strong>개선 방향 1 (공주시 ‘백제씽씽’ 지역 맞춤형 모델):</strong> 향후 공주시의 실제 공공자전거 대여 이력과 지역 기상 데이터를 확보하여 <strong>백제씽씽에 적용할 수 있는 지역 맞춤형 예측 모델</strong>을 구축하고자 합니다.</li>
+                    <li><strong>개선 방향 2 (검증·최종 테스트 분리):</strong> 향후에는 별도의 <strong>검증 데이터(Validation Set)와 최종 테스트 데이터(Test Set)</strong>를 구분해 활용함으로써 모델 선택과 최종 평가의 신뢰성을 더욱 높일 수 있습니다.</li>
                 </ul>
             </div>
             """,
