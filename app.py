@@ -261,24 +261,58 @@ def inject_custom_css() -> None:
     )
 
 
+def _retrain_models_in_memory() -> tuple[Any, Any]:
+    """
+    클라우드 배포 환경의 Python/scikit-learn 버전이 로컬과 달라 joblib 역직렬화가
+    실패하는 경우, 원본 UCI 데이터셋으로 동일한 파이프라인(random_state=42)을
+    즉시 재학습하여 호환성을 보장합니다.
+    """
+    from preprocessing import (
+        MODEL_FEATURES,
+        TARGET_COLUMN,
+        chronological_train_test_split,
+        load_raw_dataset,
+        preprocess_dataframe,
+    )
+    from train_model import build_linear_regression_pipeline, build_random_forest_pipeline
+
+    raw_df = load_raw_dataset(BASE_DIR / "data" / "SeoulBikeData.csv")
+    df, _ = preprocess_dataframe(raw_df)
+    train_df, _ = chronological_train_test_split(df, train_ratio=0.8)
+    train_op = train_df[train_df["functioning_day"] == "Yes"]
+    X_train = train_op[MODEL_FEATURES]
+    y_train = train_op[TARGET_COLUMN].to_numpy()
+
+    lr_model = build_linear_regression_pipeline()
+    lr_model.fit(X_train, y_train)
+
+    rf_model = build_random_forest_pipeline()
+    rf_model.named_steps["regressor"].n_jobs = 1
+    rf_model.fit(X_train, y_train)
+    return lr_model, rf_model
+
+
 @st.cache_resource(show_spinner="학습된 머신러닝 모델을 불러오는 중...")
 def load_trained_models() -> tuple[Any, Any]:
     """
     models/ 폴더에 저장된 실제 학습 완료 모델 2종을 로드하여 캐싱합니다.
     클라우드 배포 환경(제한된 RAM/CPU)에서 추론 시 불필요한 워커 스레드 생성과
     메모리 급증을 막기 위해 랜덤 포레스트 추론 스레드 수를 1로 고정합니다.
+    Python/scikit-learn 버전 차이로 joblib 로드에 실패하면 원본 데이터로 자동 재학습합니다.
     """
     lr_path = MODELS_DIR / "linear_regression.joblib"
     rf_path = MODELS_DIR / "random_forest.joblib"
-    if not lr_path.exists() or not rf_path.exists():
-        raise FileNotFoundError(
-            "학습된 모델 파일이 없습니다. 먼저 터미널에서 `python train_model.py`를 실행해 주세요."
-        )
-    lr_model = joblib.load(lr_path)
-    rf_model = joblib.load(rf_path)
-    if hasattr(rf_model, "named_steps") and "regressor" in rf_model.named_steps:
-        rf_model.named_steps["regressor"].n_jobs = 1
-    return lr_model, rf_model
+    if lr_path.exists() and rf_path.exists():
+        try:
+            lr_model = joblib.load(lr_path)
+            rf_model = joblib.load(rf_path)
+            if hasattr(rf_model, "named_steps") and "regressor" in rf_model.named_steps:
+                rf_model.named_steps["regressor"].n_jobs = 1
+            return lr_model, rf_model
+        except Exception:
+            pass
+
+    return _retrain_models_in_memory()
 
 
 @st.cache_data(show_spinner=False)

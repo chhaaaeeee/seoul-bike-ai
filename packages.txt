@@ -1,3 +1,2 @@
-# Streamlit Community Cloud (Debian Linux) 한글 그래프 폰트 설치용 시스템 패키지
 fonts-nanum
 fontconfig
